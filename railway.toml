@@ -1,0 +1,17 @@
+[build]
+builder = "DOCKERFILE"
+dockerfilePath = "Dockerfile"
+
+[deploy]
+restartPolicyType = "ON_FAILURE"
+restartPolicyMaxRetries = 3
+
+# Persistent volume para clips e histórico
+[[volumes]]
+mountPath = "/app/clips"
+
+[[volumes]]
+mountPath = "/app/data"
+
+[[volumes]]
+mountPath = "/app/downloads"

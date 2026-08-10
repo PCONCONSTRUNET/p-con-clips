@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- Em produção: substitua {{API_URL}} pela URL do Railway -->
+  <meta name="api-url" content="{{API_URL}}" />
+  <title>P-CON CLIPS — Cortes Inteligentes de YouTube</title>
+  <meta name="description" content="Extraia automaticamente os melhores momentos de qualquer vídeo do YouTube com inteligência artificial." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="bg-grid"></div>
+  <div class="bg-glow glow-1"></div>
+  <div class="bg-glow glow-2"></div>
+
+  <!-- ── Header ─────────────────────────────────────────────────── -->
+  <header class="header">
+    <div class="logo">
+      <img src="logo.png" alt="P-CON CLIPS" class="logo-img" />
+    </div>
+    <p class="tagline">Cortes inteligentes com IA</p>
+
+    <!-- Nav Tabs -->
+    <nav class="nav-tabs" role="tablist">
+      <button id="tab-home" class="nav-tab active" role="tab" aria-selected="true" onclick="switchTab('home')">
+        <span>⚡</span> Novo Corte
+      </button>
+      <button id="tab-history" class="nav-tab" role="tab" aria-selected="false" onclick="switchTab('history')">
+        <span>🕐</span> Histórico
+        <span id="history-badge" class="history-badge hidden">0</span>
+      </button>
+    </nav>
+  </header>
+
+  <!-- ══════════════════════ HOME TAB ══════════════════════════════ -->
+  <main id="page-home" class="main">
+
+    <!-- Input Section -->
+    <section id="input-section" class="section card">
+      <h1 class="section-title">Insira o link do YouTube</h1>
+      <p class="section-desc">Cole o link de qualquer vídeo do YouTube. A IA vai analisar o conteúdo e gerar os melhores cortes automaticamente.</p>
+
+      <div class="url-form">
+        <div class="input-wrapper">
+          <span class="input-icon">▶</span>
+          <input type="url" id="youtube-url" class="url-input"
+            placeholder="https://www.youtube.com/watch?v=..."
+            autocomplete="off" spellcheck="false" />
+          <button id="clear-btn" class="clear-btn" title="Limpar" style="display:none">✕</button>
+        </div>
+        <button id="process-btn" class="process-btn">
+          <span class="btn-icon">⚡</span>
+          <span class="btn-text">Gerar Cortes</span>
+        </button>
+      </div>
+
+      <div class="features">
+        <div class="feature"><span class="feature-icon">🤖</span><span>IA Groq (LLaMA 3.3 70B)</span></div>
+        <div class="feature"><span class="feature-icon">⚡</span><span>Análise ultra-rápida</span></div>
+        <div class="feature"><span class="feature-icon">🎬</span><span>Clips de 1-3 minutos</span></div>
+        <div class="feature"><span class="feature-icon">💾</span><span>Download 1080p MP4</span></div>
+      </div>
+    </section>
+
+    <!-- Progress Section -->
+    <section id="progress-section" class="section card hidden">
+      <div class="progress-header">
+        <div class="video-preview" id="video-preview" style="display:none">
+          <img id="video-thumb" class="thumb" src="" alt="Thumbnail" />
+          <div class="video-meta">
+            <p id="video-title-display" class="video-title-display"></p>
+            <p id="video-uploader" class="video-uploader"></p>
+          </div>
+        </div>
+        <div id="status-badge" class="status-badge status-processing">
+          <span class="status-dot"></span>
+          <span id="status-text">Processando...</span>
+        </div>
+      </div>
+
+      <p id="progress-message" class="progress-message">Iniciando...</p>
+
+      <div class="progress-bar-wrapper">
+        <div class="progress-bar-track">
+          <div id="progress-bar" class="progress-bar-fill" style="width: 0%"></div>
+        </div>
+        <span id="progress-pct" class="progress-pct">0%</span>
+      </div>
+
+      <div class="progress-steps">
+        <div id="step-fetch" class="step"><span class="step-icon">🔍</span><span class="step-label">Buscando info</span></div>
+        <div class="step-arrow">→</div>
+        <div id="step-analyze" class="step"><span class="step-icon">🤖</span><span class="step-label">Analisando IA</span></div>
+        <div class="step-arrow">→</div>
+        <div id="step-download" class="step"><span class="step-icon">⬇️</span><span class="step-label">Baixando</span></div>
+        <div class="step-arrow">→</div>
+        <div id="step-cut" class="step"><span class="step-icon">✂️</span><span class="step-label">Cortando</span></div>
+      </div>
+
+      <button id="cancel-btn" class="cancel-btn">Cancelar</button>
+    </section>
+
+    <!-- Results Section -->
+    <section id="results-section" class="section hidden">
+      <div class="results-header">
+        <div>
+          <h2 class="results-title">🎉 Cortes Gerados!</h2>
+          <p id="results-desc" class="results-desc"></p>
+        </div>
+        <button id="new-video-btn" class="new-video-btn">+ Novo Vídeo</button>
+      </div>
+      <div id="clips-grid" class="clips-grid"></div>
+    </section>
+
+    <!-- Error Section -->
+    <section id="error-section" class="section card hidden">
+      <div class="error-icon">⚠️</div>
+      <h2 class="error-title">Algo deu errado</h2>
+      <p id="error-message" class="error-message"></p>
+      <div class="error-tips">
+        <p><strong>Dicas:</strong></p>
+        <ul>
+          <li>Verifique se o vídeo é público e tem legendas disponíveis</li>
+          <li>Certifique-se de que o FFmpeg está instalado</li>
+          <li>Tente com um vídeo em inglês (mais legendas disponíveis)</li>
+        </ul>
+      </div>
+      <button id="retry-btn" class="process-btn" style="margin-top:1.5rem">Tentar Novamente</button>
+    </section>
+
+  </main>
+
+  <!-- ══════════════════════ HISTORY TAB ═══════════════════════════ -->
+  <main id="page-history" class="main hidden">
+
+    <div class="history-header">
+      <div>
+        <h2 class="results-title">🕐 Histórico de Cortes</h2>
+        <p class="results-desc" id="history-desc">Todos os cortes gerados, organizados por vídeo.</p>
+      </div>
+      <button id="refresh-history-btn" class="new-video-btn" onclick="loadHistory()">↻ Atualizar</button>
+    </div>
+
+    <!-- Loading state -->
+    <div id="history-loading" class="history-empty hidden">
+      <div class="spinner"></div>
+      <p>Carregando histórico...</p>
+    </div>
+
+    <!-- Empty state -->
+    <div id="history-empty" class="history-empty hidden">
+      <div class="empty-icon">📂</div>
+      <p class="empty-title">Nenhum corte ainda</p>
+      <p class="empty-desc">Gere seu primeiro corte e ele aparecerá aqui.</p>
+      <button class="process-btn" style="margin-top:1.5rem" onclick="switchTab('home')">⚡ Gerar Cortes</button>
+    </div>
+
+    <!-- History list — each entry = one video -->
+    <div id="history-list" class="history-list"></div>
+
+  </main>
+
+  <!-- ── Clip Card Template ──────────────────────────────────────── -->
+  <template id="clip-card-template">
+    <div class="clip-card">
+      <div class="clip-video-wrapper">
+        <video class="clip-video" controls preload="metadata">
+          <source src="" type="video/mp4" />
+        </video>
+        <div class="clip-badge"></div>
+      </div>
+      <div class="clip-info">
+        <h3 class="clip-title"></h3>
+        <p class="clip-reason"></p>
+        <div class="clip-meta">
+          <span class="clip-duration">⏱ --:--</span>
+          <span class="clip-time">🕐 --:-- → --:--</span>
+        </div>
+        <a class="download-btn" href="" download="">
+          <span>⬇</span><span>Download MP4</span>
+        </a>
+      </div>
+    </div>
+  </template>
+
+  <script src="app.js"></script>
+</body>
+</html>
